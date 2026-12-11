@@ -1,0 +1,6 @@
+streamlit
+chromadb
+sympy
+python-dotenv
+sentence-transformers
+openai

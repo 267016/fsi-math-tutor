@@ -1,0 +1,11 @@
+# Tajné klíče a lokální konfigurace
+.env
+.vscode/
+
+# Virtuální prostředí a cache Pythonu
+venv/
+__pycache__/
+*.pyc
+
+# Surová PDF skripta (stačí nahrát již zpracovanou vektorovou databázi chroma_db)
+data/raw/
