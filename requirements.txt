@@ -4,3 +4,4 @@ sympy
 python-dotenv
 sentence-transformers
 openai
+pymupdf4llm
