@@ -1,7 +1,9 @@
 import sympy as sp
-from sympy.parsing.sympy_parser import parse_expr, standard_transformations, implicit_multiplication_application
+from sympy.parsing.sympy_parser import parse_expr, standard_transformations, implicit_multiplication_application, convert_xor
 
-transformations = standard_transformations + (implicit_multiplication_application,)
+transformations = standard_transformations + (implicit_multiplication_application, convert_xor)
+# "e" chápeme jako Eulerovo číslo, ne jako obecný symbol
+LOCALS = {"e": sp.E}
 
 
 def verify_math_expression(
@@ -35,9 +37,9 @@ def verify_math_expression(
         # Ostatní analytické operace
         if "=" in expression and operation == "solve":
             lhs, rhs = expression.split("=", 1)
-            expr = parse_expr(lhs, transformations=transformations) - parse_expr(rhs, transformations=transformations)
+            expr = parse_expr(lhs, transformations=transformations, local_dict=dict(LOCALS)) - parse_expr(rhs, transformations=transformations, local_dict=dict(LOCALS))
         else:
-            expr = parse_expr(expression, transformations=transformations)
+            expr = parse_expr(expression, transformations=transformations, local_dict=dict(LOCALS))
 
         if operation == "simplify":
             res = sp.simplify(expr)
@@ -57,13 +59,16 @@ def verify_math_expression(
 
         elif operation == "limit":
             pt = sp.sympify(limit_point)
-            res = sp.limit(expr, var, pt)
+            # U konečného bodu vyžadujeme shodu limity zleva i zprava
+            res = sp.limit(expr, var, pt) if pt.is_infinite else sp.limit(expr, var, pt, dir="+-")
+            if res == sp.zoo:
+                return f"Oboustranná limita pro {variable} -> {limit_point} neexistuje (porovnej jednostranné limity)."
             return f"Limita pro {variable} -> {limit_point}: {sp.latex(res)} (textově: {res})"
 
         elif operation == "check_equivalence":
             if not student_answer:
                 return "Chyba: Chybí odpověď studenta k porovnání."
-            stud_expr = parse_expr(student_answer, transformations=transformations)
+            stud_expr = parse_expr(student_answer, transformations=transformations, local_dict=dict(LOCALS))
             diff_val = sp.simplify(expr - stud_expr)
             is_equal = (diff_val == 0)
             return f"Jsou výrazy ekvivalentní: {'ANO' if is_equal else 'NE'} (rozdíl po zjednodušení: {diff_val})"

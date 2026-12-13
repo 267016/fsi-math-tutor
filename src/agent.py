@@ -86,9 +86,8 @@ def retrieve_context(query: str, topic: str = "Všechna témata", n_results: int
     context_parts = []
     sources = []
     for doc, meta in zip(results['documents'][0], results['metadatas'][0]):
-        short_doc = doc[:1200] + "..." if len(doc) > 1200 else doc
         source_label = f"{meta['soubor']} ({meta['kategorie']})"
-        context_parts.append(f"--- Zdroj: {source_label} ---\n{short_doc}")
+        context_parts.append(f"--- Zdroj: {source_label} ---\n{doc}")
         if source_label not in sources:
             sources.append(source_label)
             
